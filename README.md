@@ -10,6 +10,7 @@ Clean, authorized **lab guides**, defensive study notes, and companion write-ups
 | Path | Description |
 |---|---|
 | [`notes/ethical-hacking-writeups.pdf`](notes/ethical-hacking-writeups.pdf) | 14-page theory & defensive write-up covering Practicals 1–9 |
+| [`notes/ethical-hacking-practical-journal.pdf`](notes/ethical-hacking-practical-journal.pdf) | 30-page R. K. Talreja College Sem VI practical journal with screenshots (Practicals 1–9, educational reference) |
 | [`practicals/`](practicals/) | Dedicated folders (`practical-01`..`09`) with authorized lab steps, commands, tool links, and remediation checklists |
 
 ## Complete Practicals Index (Practicals 1–9)
@@ -53,6 +54,6 @@ flowchart LR
     Host -.-> Isolated
 ```
 
-## Privacy & Safety Notes
-- Raw `.exe` installers, mirrored third-party repos (`DVWA`, `sqlmap`), and raw keylogger scripts are intentionally **excluded**.
-- The scanned student journal PDF containing personal/lab metadata (student name, roll number, public IP, local LAN MAC table, and a raw `pynput` keylogger snippet) was **not** published to this public repo.
+## Notes
+- Raw `.exe` installers and mirrored third-party repos (`DVWA`, `sqlmap`) are intentionally **excluded**.
+- Standalone raw keylogger `.py` scripts are omitted; Practical 9 focuses on conceptual awareness and defenses, while the reference journal PDF is included for academic study.
