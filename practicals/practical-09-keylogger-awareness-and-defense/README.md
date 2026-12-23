@@ -1,29 +1,25 @@
 # Practical 09 — Keylogger Mechanics, Detection & Defense
 
-> **Intentional Omission:** The raw Windows keylogger script (`p9.py`) from the original archive is **not included** in this public repository. This guide explains the underlying operating-system mechanism conceptually and focuses on **detection and mitigation**.
+> **Intentional Omission:** Raw keylogger scripts (both legacy `pyHook`/`win32api` and `pynput` snippets) are **intentionally excluded** from this public repository. This guide explains the conceptual design and focuses on **detection and mitigation**.
 
 ## How Software Keyloggers Work (Conceptual)
 
-At a high level, a user-mode software keylogger on Windows typically uses **OS event hooks** to observe keystrokes:
-1. Registers a low-level keyboard hook via the OS input/windowing API (historically demonstrated in labs using `pyHook` / `pythoncom` / `pywin32` on older Python 3.6).
-2. Runs an infinite message pump loop waiting for key-down events.
-3. Appends captured characters to a local log file (or exfiltrates them over the network).
-4. Often attempts to hide its terminal/console window from the user.
-
-*(Note: Many legacy lab snippets circulating online target EOL **Python 3.6** and contain classic bugs — such as broken boolean checks like `x != 0 or 8`, unescaped file paths like `'c:\output.txt'`, or wrong newline literals `'/n'`.)*
+Software keyloggers typically operate through three simple components:
+1. **OS Input Hook / Event Listener:** Registers a keyboard listener (e.g., Windows `SetWindowsHookEx` or cross-platform libraries like `pynput`) to capture key-down / key-release events.
+2. **Logging Mechanism:** Writes captured characters and special keys (`Enter`, `Tab`, `Backspace`) to a local file — or transmits them remotely.
+3. **Stop / Persistence Mechanism:** Lab demos typically stop cleanly on a hotkey (e.g., `Esc`), whereas real malware persists via Startup folders, Registry `Run` keys, or Scheduled Tasks while hiding its window.
 
 ## Indicators of Compromise (IoCs)
 
-- Unknown background scripts or unsigned executables staying resident without a visible window.
-- Suspicious entries under Windows **Startup**, **Task Scheduler**, or `HKCU\...\Run` registry keys.
-- Unexpected calls to `SetWindowsHookEx` / global input-hook APIs monitored by EDR tools.
-- Unexplained files growing on disk with timestamps correlated to user typing.
-- Outbound periodic beacons from non-browser processes.
+- Unknown background processes or unsigned scripts running persistently without a visible window.
+- Suspicious entries under Windows **Startup**, **Task Scheduler**, or `HKCU\...\Run`.
+- Unexplained log files growing on disk with modification times matching user typing.
+- Outbound periodic traffic from unexpected processes.
 
 ## Detection & Countermeasures
 
-1. **Endpoint Protection / EDR:** Keep Windows Defender (or enterprise EDR) updated with real-time behavior monitoring enabled.
-2. **Least Privilege:** Use standard non-administrator accounts for daily work; restrict PowerShell/Python script execution policies in managed environments.
-3. **Authentication Hardening:** Use **MFA** and **FIDO2 / WebAuthn passkeys** — phishing-resistant credentials reduce the impact even if a password is captured.
-4. **Startup Auditing:** Periodically inspect **Task Manager → Startup**, `Autoruns` (Sysinternals), and scheduled tasks.
-5. **Physical & Software Hygiene:** Install software only from trusted official sources, lock workstations when unattended, and use updated OS/browser patches.
+1. **Antivirus / EDR:** Keep Windows Defender (or enterprise EDR) updated with real-time behavioral monitoring enabled.
+2. **Least Privilege & App Control:** Use standard non-admin accounts and restrict untrusted scripts/executables.
+3. **Strong Authentication:** Enable **MFA** and **FIDO2 / WebAuthn passkeys** so captured passwords alone cannot grant access.
+4. **On-Screen Keyboards (partial mitigation):** Can help avoid simple hardware/basic key-hook loggers for sensitive inputs (though screen-capturing spyware defeats them).
+5. **Startup & Process Auditing:** Periodically inspect **Task Manager → Startup**, Sysinternals `Autoruns`, and active network connections.
