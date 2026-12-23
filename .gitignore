@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.exe
+*.msi
+*.zip
+*.pcap
+*.pcapng
+*.log
+.venv/
+__pycache__/
+*.pyc
